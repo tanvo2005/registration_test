@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký tài khoản | Registration Test System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-layout">
+    <section class="auth-card" aria-labelledby="register-heading">
+      <header class="auth-header">
+        <div class="brand-badge" aria-hidden="true">RTS</div>
+        <h1 id="register-heading" class="auth-title">Tạo tài khoản mới</h1>
+        <p class="auth-subtitle">Đăng ký vai trò Freelancer hoặc User để bắt đầu</p>
+      </header>
+
+      <div
+        id="form-alert"
+        class="alert hidden"
+        role="alert"
+        aria-live="polite"
+        data-testid="form-alert"
+      ></div>
+
+      <form id="register-form" name="registerForm" novalidate data-testid="register-form">
+        <!-- Role selection -->
+        <fieldset class="form-group role-fieldset">
+          <legend class="form-label">Vai trò <span class="required">*</span></legend>
+          <div class="role-grid">
+            <label class="role-option" for="role-freelancer" data-testid="role-option-freelancer">
+              <input
+                type="radio"
+                id="role-freelancer"
+                name="role"
+                value="freelancer"
+                data-testid="input-role-freelancer"
+              >
+              <span class="role-card">
+                <span class="role-name">Freelancer</span>
+                <span class="role-desc">Người cung cấp dịch vụ</span>
+              </span>
+            </label>
+
+            <label class="role-option" for="role-user" data-testid="role-option-user">
+              <input
+                type="radio"
+                id="role-user"
+                name="role"
+                value="user"
+                data-testid="input-role-user"
+              >
+              <span class="role-card">
+                <span class="role-name">User</span>
+                <span class="role-desc">Khách hàng sử dụng dịch vụ</span>
+              </span>
+            </label>
+          </div>
+          <p class="field-error" id="error-role" data-testid="error-role" aria-live="polite"></p>
+        </fieldset>
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label class="form-label" for="fullName">Họ và tên <span class="required">*</span></label>
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            class="form-input"
+            placeholder="Nguyễn Văn A"
+            autocomplete="name"
+            maxlength="100"
+            required
+            data-testid="input-fullName"
+          >
+          <p class="field-error" id="error-fullName" data-testid="error-fullName" aria-live="polite"></p>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label class="form-label" for="email">Email <span class="required">*</span></label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-input"
+            placeholder="user@example.com"
+            autocomplete="email"
+            maxlength="254"
+            required
+            data-testid="input-email"
+          >
+          <p class="field-error" id="error-email" data-testid="error-email" aria-live="polite"></p>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label" for="password">Mật khẩu <span class="required">*</span></label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-input"
+              placeholder="Tối thiểu 8 ký tự"
+              autocomplete="new-password"
+              required
+              data-testid="input-password"
+            >
+            <button
+              type="button"
+              class="toggle-password-btn"
+              id="toggle-password"
+              aria-label="Hiển thị mật khẩu"
+              aria-pressed="false"
+              data-target="password"
+              data-testid="toggle-password-btn"
+            >
+              Hiện
+            </button>
+          </div>
+          <p class="field-hint">Tối thiểu 8 ký tự, tối đa 72 byte.</p>
+          <p class="field-error" id="error-password" data-testid="error-password" aria-live="polite"></p>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">
+            Nhập lại mật khẩu <span class="required">*</span>
+          </label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              class="form-input"
+              placeholder="Nhập lại mật khẩu"
+              autocomplete="new-password"
+              required
+              data-testid="input-confirmPassword"
+            >
+            <button
+              type="button"
+              class="toggle-password-btn"
+              id="toggle-confirmPassword"
+              aria-label="Hiển thị nhập lại mật khẩu"
+              aria-pressed="false"
+              data-target="confirmPassword"
+              data-testid="toggle-confirmPassword-btn"
+            >
+              Hiện
+            </button>
+          </div>
+          <p
+            class="field-error"
+            id="error-confirmPassword"
+            data-testid="error-confirmPassword"
+            aria-live="polite"
+          ></p>
+        </div>
+
+        <button
+          type="submit"
+          id="register-submit-btn"
+          class="btn btn-primary btn-block"
+          data-testid="register-submit-btn"
+        >
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+          <span class="btn-text">Đăng ký</span>
+        </button>
+      </form>
+
+      <footer class="auth-footer">
+        Đã có tài khoản?
+        <a href="login.html" id="link-to-login" data-testid="link-to-login">Đăng nhập</a>
+      </footer>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>

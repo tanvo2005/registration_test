@@ -1,0 +1,76 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+
+const authRoutes = require('./routes/authRoutes');
+const { isDatabaseConnected } = require('./config/database');
+const {
+  getAllowedOrigins,
+  csrfOriginProtection,
+} = require('./middleware/securityMiddleware');
+const {
+  notFoundHandler,
+  errorHandler,
+} = require('./middleware/errorMiddleware');
+
+const app = express();
+
+// Required behind Render / reverse proxy so secure cookies and rate-limit IPs work properly
+app.set('trust proxy', 1);
+
+// Security HTTP headers
+app.use(helmet());
+
+// Strict CORS configuration: allow only configured frontend origins with credentials
+const allowedOrigins = getAllowedOrigins();
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no Origin header (e.g. health checks, Postman, curl)
+      if (!origin) {
+        return callback(null, true);
+      }
+      const normalized = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      return callback(new Error('CORS_ORIGIN_NOT_ALLOWED'));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'X-Requested-With'],
+  })
+);
+
+// Body & cookie parsers with safe payload size limit
+app.use(express.json({ limit: '16kb' }));
+app.use(cookieParser());
+
+// Health check endpoint for Render
+app.get('/health', (_req, res) => {
+  const dbConnected = isDatabaseConnected();
+  const statusCode = dbConnected ? 200 : 503;
+
+  return res.status(statusCode).json({
+    success: dbConnected,
+    message: dbConnected ? 'Service is healthy' : 'Database unavailable',
+    data: {
+      status: dbConnected ? 'ok' : 'degraded',
+      database: dbConnected ? 'connected' : 'disconnected',
+      timestamp: new Date().toISOString(),
+    },
+  });
+});
+
+// CSRF protection for state-changing API requests
+app.use('/api/v1', csrfOriginProtection);
+
+// Auth API routes
+app.use('/api/v1/auth', authRoutes);
+
+// 404 & centralized error handler
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+module.exports = app;

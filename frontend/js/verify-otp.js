@@ -1,0 +1,231 @@
+(function initVerifyOtpPage() {
+  const {
+    apiRequest,
+    normalizeEmail,
+    isValidEmail,
+    setButtonLoading,
+    showAlert,
+    hideAlert,
+  } = window.AppConfig;
+
+  const form = document.getElementById('verify-otp-form');
+  const alertEl = document.getElementById('form-alert');
+  const emailDisplayEl = document.getElementById('otp-email-display');
+  const emailFallbackGroup = document.getElementById('email-fallback-group');
+  const emailInput = document.getElementById('verify-email');
+  const otpInput = document.getElementById('otp');
+  const errorEmailEl = document.getElementById('error-email');
+  const errorOtpEl = document.getElementById('error-otp');
+  const verifySubmitBtn = document.getElementById('verify-submit-btn');
+  const resendBtn = document.getElementById('resend-otp-btn');
+  const resendBtnText = document.getElementById('resend-btn-text');
+
+  let countdownTimer = null;
+
+  function resolveInitialEmail() {
+    const params = new URLSearchParams(window.location.search);
+    const queryEmail = normalizeEmail(params.get('email'));
+    const storedEmail = normalizeEmail(sessionStorage.getItem('pendingVerificationEmail'));
+    return queryEmail || storedEmail;
+  }
+
+  let targetEmail = resolveInitialEmail();
+
+  if (targetEmail) {
+    emailDisplayEl.textContent = targetEmail;
+    emailInput.value = targetEmail;
+    sessionStorage.setItem('pendingVerificationEmail', targetEmail);
+  } else {
+    emailDisplayEl.textContent = '(chưa xác định)';
+    emailFallbackGroup.classList.remove('hidden');
+  }
+
+  function getActiveEmail() {
+    if (emailFallbackGroup.classList.contains('hidden')) {
+      return targetEmail;
+    }
+    return normalizeEmail(emailInput.value);
+  }
+
+  function startCooldown(seconds) {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+
+    let remaining = Math.max(0, Math.ceil(Number(seconds) || 0));
+    if (remaining <= 0) {
+      resendBtn.disabled = false;
+      resendBtnText.textContent = 'Gửi lại mã OTP';
+      return;
+    }
+
+    const until = Date.now() + remaining * 1000;
+    sessionStorage.setItem('otpCooldownUntil', String(until));
+
+    resendBtn.disabled = true;
+    resendBtnText.textContent = `Gửi lại sau ${remaining}s`;
+
+    countdownTimer = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        sessionStorage.removeItem('otpCooldownUntil');
+        resendBtn.disabled = false;
+        resendBtnText.textContent = 'Gửi lại mã OTP';
+      } else {
+        resendBtnText.textContent = `Gửi lại sau ${remaining}s`;
+      }
+    }, 1000);
+  }
+
+  const savedCooldownUntil = Number(sessionStorage.getItem('otpCooldownUntil') || 0);
+  if (savedCooldownUntil > Date.now()) {
+    const remainingSeconds = Math.ceil((savedCooldownUntil - Date.now()) / 1000);
+    startCooldown(remainingSeconds);
+  }
+
+  otpInput.addEventListener('input', () => {
+    const digitsOnly = otpInput.value.replace(/\D/g, '').slice(0, 6);
+    if (otpInput.value !== digitsOnly) {
+      otpInput.value = digitsOnly;
+    }
+    errorOtpEl.textContent = '';
+    otpInput.classList.remove('is-invalid');
+  });
+
+  emailInput.addEventListener('input', () => {
+    errorEmailEl.textContent = '';
+    emailInput.classList.remove('is-invalid');
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    hideAlert(alertEl);
+    errorEmailEl.textContent = '';
+    errorOtpEl.textContent = '';
+    emailInput.classList.remove('is-invalid');
+    otpInput.classList.remove('is-invalid');
+
+    const email = getActiveEmail();
+    const otp = otpInput.value.trim();
+    let isValid = true;
+
+    if (!email || !isValidEmail(email)) {
+      emailFallbackGroup.classList.remove('hidden');
+      errorEmailEl.textContent = 'Vui lòng nhập email hợp lệ.';
+      emailInput.classList.add('is-invalid');
+      isValid = false;
+    }
+
+    if (!otp) {
+      errorOtpEl.textContent = 'Vui lòng nhập mã OTP.';
+      otpInput.classList.add('is-invalid');
+      isValid = false;
+    } else if (!/^\d{6}$/.test(otp)) {
+      errorOtpEl.textContent = 'Mã OTP phải gồm đúng 6 chữ số.';
+      otpInput.classList.add('is-invalid');
+      isValid = false;
+    }
+
+    if (!isValid) {
+      return;
+    }
+
+    setButtonLoading(verifySubmitBtn, true, 'Đang xác thực...', 'Xác nhận');
+
+    try {
+      const result = await apiRequest('/auth/verify-otp', {
+        method: 'POST',
+        body: JSON.stringify({ email, otp }),
+      });
+
+      const body = result.data || {};
+
+      if (result.ok && body.success) {
+        sessionStorage.removeItem('pendingVerificationEmail');
+        sessionStorage.removeItem('otpCooldownUntil');
+        sessionStorage.setItem(
+          'loginNotice',
+          body.message || 'Xác thực email thành công. Bạn có thể đăng nhập ngay bây giờ.'
+        );
+        showAlert(alertEl, 'Xác thực email thành công! Đang chuyển sang trang đăng nhập...', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1200);
+        return;
+      }
+
+      if (Array.isArray(body.errors) && body.errors.length > 0) {
+        body.errors.forEach((err) => {
+          if (err.field === 'otp') {
+            errorOtpEl.textContent = err.message;
+            otpInput.classList.add('is-invalid');
+          } else if (err.field === 'email') {
+            emailFallbackGroup.classList.remove('hidden');
+            errorEmailEl.textContent = err.message;
+            emailInput.classList.add('is-invalid');
+          }
+        });
+      }
+
+      showAlert(alertEl, body.message || 'Xác thực OTP thất bại.', 'error');
+    } catch (error) {
+      showAlert(alertEl, 'Không thể kết nối đến máy chủ. Vui lòng thử lại sau.', 'error');
+    } finally {
+      setButtonLoading(verifySubmitBtn, false, 'Đang xác thực...', 'Xác nhận');
+    }
+  });
+
+  resendBtn.addEventListener('click', async () => {
+    hideAlert(alertEl);
+    const email = getActiveEmail();
+
+    if (!email || !isValidEmail(email)) {
+      emailFallbackGroup.classList.remove('hidden');
+      errorEmailEl.textContent = 'Vui lòng nhập email hợp lệ để gửi lại mã OTP.';
+      emailInput.classList.add('is-invalid');
+      return;
+    }
+
+    setButtonLoading(resendBtn, true, 'Đang gửi lại...', 'Gửi lại mã OTP');
+
+    try {
+      const result = await apiRequest('/auth/resend-otp', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      });
+
+      const body = result.data || {};
+
+      if (result.ok && body.success) {
+        targetEmail = email;
+        emailDisplayEl.textContent = email;
+        sessionStorage.setItem('pendingVerificationEmail', email);
+        showAlert(alertEl, body.message || 'Mã OTP mới đã được gửi đến email của bạn.', 'success');
+        otpInput.value = '';
+        otpInput.focus();
+        startCooldown(60);
+        return;
+      }
+
+      if (result.status === 429 && body.data && typeof body.data.retryAfterSeconds === 'number') {
+        startCooldown(body.data.retryAfterSeconds);
+      }
+
+      showAlert(alertEl, body.message || 'Không thể gửi lại mã OTP.', 'error');
+    } catch (error) {
+      showAlert(alertEl, 'Không thể kết nối đến máy chủ. Vui lòng thử lại sau.', 'error');
+    } finally {
+      const spinner = resendBtn.querySelector('.btn-spinner');
+      if (spinner) {
+        spinner.classList.add('hidden');
+      }
+      if (!countdownTimer) {
+        resendBtn.disabled = false;
+        resendBtnText.textContent = 'Gửi lại mã OTP';
+      }
+    }
+  });
+})();

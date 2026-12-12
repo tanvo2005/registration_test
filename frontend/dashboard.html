@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng điều khiển | Registration Test System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="dashboard-layout">
+    <section class="dashboard-card" aria-labelledby="dashboard-heading">
+      <!-- Loading state -->
+      <div id="dashboard-loading" class="loading-panel" data-testid="dashboard-loading">
+        <div class="spinner spinner-lg" role="status" aria-label="Đang tải thông tin tài khoản"></div>
+        <p>Đang tải thông tin tài khoản...</p>
+      </div>
+
+      <!-- Main authenticated content -->
+      <div id="dashboard-content" class="hidden" data-testid="dashboard-content">
+        <header class="dashboard-header">
+          <div class="dashboard-title-group">
+            <div class="brand-badge" aria-hidden="true">RTS</div>
+            <div>
+              <h1 id="dashboard-heading" class="auth-title">Trang tài khoản</h1>
+              <p class="auth-subtitle">Bạn đã đăng nhập thành công vào hệ thống</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="logout-btn"
+            class="btn btn-danger"
+            data-testid="logout-btn"
+          >
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+            <span class="btn-text">Đăng xuất</span>
+          </button>
+        </header>
+
+        <div
+          id="dashboard-alert"
+          class="alert hidden"
+          role="alert"
+          aria-live="polite"
+          data-testid="dashboard-alert"
+        ></div>
+
+        <section class="profile-panel" aria-label="Thông tin tài khoản">
+          <h2 class="section-title">Thông tin cá nhân</h2>
+          <dl class="profile-list">
+            <div class="profile-row">
+              <dt>Họ và tên</dt>
+              <dd id="user-fullname" data-testid="user-fullname">—</dd>
+            </div>
+            <div class="profile-row">
+              <dt>Email</dt>
+              <dd id="user-email" data-testid="user-email">—</dd>
+            </div>
+            <div class="profile-row">
+              <dt>Vai trò</dt>
+              <dd>
+                <span id="user-role" class="role-badge" data-testid="user-role">—</span>
+              </dd>
+            </div>
+            <div class="profile-row">
+              <dt>Trạng thái</dt>
+              <dd>
+                <span id="user-status" class="status-badge" data-testid="user-status">Đã xác thực</span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
