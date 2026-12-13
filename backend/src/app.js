@@ -64,6 +64,12 @@ app.get('/health', (_req, res) => {
   });
 });
 
+// Test-only mailbox (MAIL_MODE=mailbox); routes do not exist otherwise (404)
+if (appConfig.isMailboxMode()) {
+  const devMailbox = require('./routes/devMailboxRoutes');
+  app.use('/dev/mailbox', devMailbox.pageRouter);
+}
+
 // CSRF protection for state-changing API requests
 app.use('/api/v1', csrfOriginProtection);
 
@@ -76,6 +82,10 @@ app.get('/api/v1/config', (_req, res) => {
     otpMaxAttempts: appConfig.getOtpMaxAttempts(),
   });
 });
+
+if (appConfig.isMailboxMode()) {
+  app.use('/api/v1/dev/mailbox', require('./routes/devMailboxRoutes').apiRouter);
+}
 
 // Auth API routes
 app.use('/api/v1/auth', authRoutes);

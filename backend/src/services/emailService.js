@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
-const { getOtpTtlSeconds, getOtpMaxAttempts } = require('../config/appConfig');
+const { getOtpTtlSeconds, getOtpMaxAttempts, isMailboxMode } = require('../config/appConfig');
+const mailbox = require('./mailboxService');
 
 let cachedTransporter = null;
 
@@ -50,7 +51,6 @@ function getTransporter() {
  * Security: never logs OTP code or SMTP credentials.
  */
 async function sendOtpEmail({ to, fullName, otp }) {
-  const transporter = getTransporter();
   const mailFrom = process.env.MAIL_FROM || process.env.SMTP_USER;
   const safeName = escapeHtml(fullName || 'bạn');
   const ttlText = formatDuration(getOtpTtlSeconds());
@@ -84,7 +84,13 @@ async function sendOtpEmail({ to, fullName, otp }) {
     </div>
   `;
 
+  if (isMailboxMode()) {
+    mailbox.addMessage({ to, subject, otp });
+    return { mailbox: true };
+  }
+
   try {
+    const transporter = getTransporter();
     const info = await transporter.sendMail({
       from: mailFrom,
       to,
