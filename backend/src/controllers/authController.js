@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const EmailOTP = require('../models/EmailOTP');
 const { sendOtpEmail } = require('../services/emailService');
+const { getAppVersion } = require('../config/appConfig');
 const {
   getOtpMaxAttempts,
   verifyOtpHash,
@@ -29,6 +30,33 @@ async function register(req, res, next) {
     const existingUser = await User.findOne({ email }).select(
       '+otpResendCount +otpResendWindowStart +lastOtpSentAt'
     );
+
+    // v1: no OTP, account is active immediately
+    if (getAppVersion() === 'v1') {
+      if (existingUser) {
+        return res.status(409).json({
+          success: false,
+          message: 'Email đã được sử dụng.',
+        });
+      }
+      const activeUser = await User.create({
+        fullName,
+        email,
+        password: await bcrypt.hash(password, BCRYPT_SALT_ROUNDS),
+        role,
+        isVerified: true,
+        status: 'active',
+      });
+      return res.status(201).json({
+        success: true,
+        message: 'Đăng ký thành công.',
+        data: {
+          email: activeUser.email,
+          role: activeUser.role,
+          status: activeUser.status,
+        },
+      });
+    }
 
     if (existingUser && existingUser.isVerified) {
       return res.status(409).json({
