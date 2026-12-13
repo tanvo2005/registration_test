@@ -1,4 +1,4 @@
-const { isDatabaseConnected } = require('../config/database');
+const { isDatabaseConnected, sanitizeDbError } = require('../config/database');
 
 /**
  * Guard middleware returning 503 if MongoDB is temporarily unavailable.
@@ -67,7 +67,7 @@ function errorHandler(err, _req, res, _next) {
 
   // Handle MongoDB connection/network errors
   if (err && (err.name === 'MongoNetworkError' || err.name === 'MongooseServerSelectionError')) {
-    console.error('[ERROR] Database unavailable:', err.message);
+    console.error('[ERROR] Database unavailable:', sanitizeDbError(err.message));
     return res.status(503).json({
       success: false,
       message: 'Hệ thống cơ sở dữ liệu tạm thời không khả dụng. Vui lòng thử lại sau.',
@@ -81,7 +81,7 @@ function errorHandler(err, _req, res, _next) {
       : 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.';
 
   if (statusCode >= 500) {
-    console.error('[ERROR] Internal server error:', err ? err.message : 'Unknown error');
+    console.error('[ERROR] Internal server error:', sanitizeDbError(err ? err.message : 'Unknown error'));
   }
 
   return res.status(statusCode).json({

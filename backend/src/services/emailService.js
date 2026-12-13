@@ -1,7 +1,13 @@
 const nodemailer = require('nodemailer');
-const { getOtpTtlSeconds, getOtpMaxAttempts, isMailboxMode } = require('../config/appConfig');
+const {
+  getEmailProvider,
+  getOtpTtlSeconds,
+  getOtpMaxAttempts,
+  isMailboxMode,
+} = require('../config/appConfig');
 const mailbox = require('./mailboxService');
 
+const MAILTRAP_TIMEOUT_MS = 15000;
 let cachedTransporter = null;
 
 function escapeHtml(text) {
@@ -47,11 +53,82 @@ function getTransporter() {
 }
 
 /**
- * Send 6-digit OTP verification email via SMTP.
- * Security: never logs OTP code or SMTP credentials.
+ * Send email via Mailtrap Email Sandbox HTTPS API (P01).
+ * Works on Render Free tier where outbound SMTP ports (25/465/587) are blocked.
+ * Security: never logs MAILTRAP_API_TOKEN or plaintext OTP.
+ */
+async function sendViaMailtrapSandbox({ to, fullName, subject, text, html }) {
+  const apiToken = (process.env.MAILTRAP_API_TOKEN || '').trim();
+  const sandboxId = (process.env.MAILTRAP_SANDBOX_ID || '').trim();
+  const fromAddress = (process.env.MAIL_FROM_ADDRESS || 'no-reply@registration-test.local').trim();
+  const fromName = (process.env.MAIL_FROM_NAME || 'Registration Test System').trim();
+
+  if (!apiToken || !sandboxId) {
+    const err = new Error('MAILTRAP_SANDBOX_NOT_CONFIGURED');
+    err.statusCode = 503;
+    throw err;
+  }
+
+  const endpoint = `https://sandbox.api.mailtrap.io/api/send/${encodeURIComponent(sandboxId)}`;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), MAILTRAP_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: {
+          email: fromAddress,
+          name: fromName,
+        },
+        to: [
+          {
+            email: to,
+            ...(fullName ? { name: fullName } : {}),
+          },
+        ],
+        subject,
+        text,
+        html,
+        category: 'OTP Verification',
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      // Log only HTTP status to avoid leaking token, recipient PII, or OTP
+      console.error(`[EMAIL] Mailtrap Sandbox API rejected request with HTTP ${response.status}`);
+      const apiErr = new Error('Không thể gửi email OTP lúc này. Vui lòng thử lại sau.');
+      apiErr.statusCode = 503;
+      throw apiErr;
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (error && error.statusCode === 503) {
+      throw error;
+    }
+    const reason = error && error.name === 'AbortError' ? 'Request timeout' : (error && error.message) || 'Unknown error';
+    console.error('[EMAIL] Mailtrap Sandbox API error:', reason);
+    const serviceError = new Error('Không thể gửi email OTP lúc này. Vui lòng thử lại sau.');
+    serviceError.statusCode = 503;
+    throw serviceError;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+/**
+ * Send 6-digit OTP verification email.
+ * - Staging/Render: EMAIL_PROVIDER=mailtrap_sandbox (HTTPS API)
+ * - Local dev: EMAIL_PROVIDER=smtp (nodemailer) or MAIL_MODE=mailbox (dev only)
+ * Security: never logs OTP code, SMTP credentials, or Mailtrap API token.
  */
 async function sendOtpEmail({ to, fullName, otp }) {
-  const mailFrom = process.env.MAIL_FROM || process.env.SMTP_USER;
   const safeName = escapeHtml(fullName || 'bạn');
   const ttlText = formatDuration(getOtpTtlSeconds());
   const maxAttempts = getOtpMaxAttempts();
@@ -89,6 +166,12 @@ async function sendOtpEmail({ to, fullName, otp }) {
     return { mailbox: true };
   }
 
+  if (getEmailProvider() === 'mailtrap_sandbox') {
+    return sendViaMailtrapSandbox({ to, fullName, subject, text, html });
+  }
+
+  const mailFrom = process.env.MAIL_FROM || process.env.MAIL_FROM_ADDRESS || process.env.SMTP_USER;
+
   try {
     const transporter = getTransporter();
     const info = await transporter.sendMail({
@@ -123,4 +206,3 @@ async function sendOtpEmail({ to, fullName, otp }) {
 module.exports = {
   sendOtpEmail,
 };
-

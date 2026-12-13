@@ -11,12 +11,17 @@ function getJwtSecret() {
   return secret;
 }
 
+/**
+ * Cookie options for storing the session JWT (P05).
+ * With Netlify proxying /api/* -> Render, browser sees same-origin requests,
+ * so SameSite=Lax works across all browsers (including Safari/Incognito) and strengthens CSRF defense.
+ */
 function getAuthCookieOptions() {
   const isProduction = process.env.NODE_ENV === 'production';
   return {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
+    sameSite: 'lax',
     path: '/',
     maxAge: 24 * 60 * 60 * 1000,
   };

@@ -199,9 +199,8 @@
     clearAllErrors();
     await ready;
 
-    const { isValid, validationMessages, payload } = validateForm();
+    const { isValid, payload } = validateForm();
     if (!isValid) {
-      window.alert(validationMessages.join('\n'));
       return;
     }
 
@@ -218,12 +217,19 @@
       if (result.ok && body.success) {
         isRedirecting = true;
         showAlert(alertEl, body.message || 'Đăng ký tài khoản thành công.', 'success');
+        // Keep the success banner visible briefly so Selenium/testers can assert [data-testid="form-alert"]
         if (appVersion === 'v1') {
-          window.location.href = 'login.html';
+          sessionStorage.setItem('loginNotice', body.message || 'Đăng ký thành công.');
+          setTimeout(() => {
+            window.location.href = 'login.html';
+          }, 1200);
         } else {
           sessionStorage.setItem('pendingVerificationEmail', payload.email);
           sessionStorage.setItem('otpCooldownUntil', String(Date.now() + otpCooldownSeconds * 1000));
-          window.location.href = `verify-otp.html?email=${encodeURIComponent(payload.email)}`;
+          sessionStorage.setItem('verifyNotice', body.message || 'Mã OTP đã được gửi đến email của bạn.');
+          setTimeout(() => {
+            window.location.href = `verify-otp.html?email=${encodeURIComponent(payload.email)}`;
+          }, 1200);
         }
         return;
       }

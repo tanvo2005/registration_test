@@ -278,27 +278,9 @@ Tiền tố: `/api/v1/auth`. Định dạng response thống nhất: `{ success,
 
 ## 8. Hướng dẫn Deploy (Render + Netlify)
 
-### Bước 1: Deploy Backend lên Render
-1. Đẩy mã nguồn lên GitHub (đảm bảo **không** commit `.env`).
-2. Tạo **Web Service** mới trên [Render](https://render.com/) trỏ tới repo GitHub:
-   - **Root Directory**: `backend`
-   - **Build Command**: `npm install`
-   - **Start Command**: `npm start`
-   - **Health Check Path**: `/health`
-3. Thêm đầy đủ Environment Variables: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=1d`, `OTP_SECRET`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `OTP_DEBUG_LOG=false`, và `CLIENT_ORIGIN=https://<your-site>.netlify.app`.
-4. Sau khi deploy xong, ghi lại URL Backend (vd `https://registration-test-api.onrender.com`).
+Dự án đã cấu hình sẵn [render.yaml](render.yaml) (Backend), [netlify.toml](netlify.toml) (Frontend + proxy `/api/*`) và hỗ trợ gửi OTP qua **Mailtrap Email Sandbox HTTPS API** (`EMAIL_PROVIDER=mailtrap_sandbox`, tránh bị Render Free chặn cổng SMTP).
 
-### Bước 2: Deploy Frontend lên Netlify
-1. Cập nhật `PRODUCTION_API_BASE_URL` trong `frontend/js/config.js` thành `https://<your-render-backend>.onrender.com/api/v1`.
-2. Tạo site mới trên [Netlify](https://www.netlify.com/):
-   - **Publish directory**: `frontend`
-   - **Build command**: *(để trống)*
-3. Sau khi có URL Netlify (`https://<your-site>.netlify.app`), quay lại Render cập nhật chính xác biến `CLIENT_ORIGIN` (không có dấu `/` ở cuối) và redeploy nếu cần.
-
-### Lưu ý cấu hình Cookie Cross-site & CORS
-- Khi `NODE_ENV=production`, Backend tự cấu hình cookie `auth_token` với `HttpOnly: true`, `Secure: true`, `SameSite: 'none'` và bật `app.set('trust proxy', 1)` để hoạt động qua reverse proxy HTTPS của Render.
-- Frontend luôn gửi `credentials: 'include'` trong mọi `fetch`.
-- CORS chỉ chấp nhận đúng origin trong `CLIENT_ORIGIN` với `credentials: true`.
+Xem hướng dẫn đầy đủ từng bước (Atlas → Mailtrap → Render → Netlify, bảng phân bổ biến môi trường, lưu ý Selenium/cold-start và bảng xử lý lỗi) tại **[docs/DEPLOY.md](docs/DEPLOY.md)**.
 
 ---
 

@@ -158,7 +158,6 @@
     }
 
     if (!isValid) {
-      window.alert(validationMessages.join('\n'));
       return;
     }
 
@@ -175,8 +174,11 @@
       if (result.ok && body.success) {
         sessionStorage.removeItem('pendingVerificationEmail');
         sessionStorage.removeItem('otpCooldownUntil');
+        sessionStorage.setItem('loginNotice', body.message || 'Xác thực email thành công.');
         showAlert(alertEl, body.message || 'Xác thực email thành công.', 'success');
-        window.location.href = 'login.html';
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1200);
         return;
       }
 
@@ -210,7 +212,6 @@
       emailFallbackGroup.classList.remove('hidden');
       errorEmailEl.textContent = msg;
       emailInput.classList.add('is-invalid');
-      window.alert(msg);
       return;
     }
 

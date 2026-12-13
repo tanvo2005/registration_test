@@ -17,8 +17,8 @@ const {
 
 const app = express();
 
-// Required behind Render / reverse proxy so secure cookies and rate-limit IPs work properly
-app.set('trust proxy', 1);
+// Configure reverse proxy hop count (P12): 1 for local/direct Render, 2 for Netlify proxy -> Render
+app.set('trust proxy', appConfig.getTrustProxyHops());
 
 // Security HTTP headers
 app.use(helmet());

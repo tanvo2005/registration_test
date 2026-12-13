@@ -5,10 +5,10 @@
     window.location.protocol === 'file:';
 
   /**
-   * Update PRODUCTION_API_BASE_URL after deploying Backend to Render.
-   * Example: 'https://registration-test-api.onrender.com/api/v1'
+   * Production/Staging on Netlify uses relative '/api/v1' proxied to Render via netlify.toml
+   * so cookies remain first-party (SameSite=Lax) with zero cross-site issues (P02).
    */
-  const PRODUCTION_API_BASE_URL = 'https://your-render-backend.onrender.com/api/v1';
+  const PRODUCTION_API_BASE_URL = '/api/v1';
   const LOCAL_API_BASE_URL = 'http://localhost:5000/api/v1';
 
   const API_BASE_URL = isLocalHost ? LOCAL_API_BASE_URL : PRODUCTION_API_BASE_URL;
@@ -91,18 +91,12 @@
   }
 
   /**
-   * Display an alert banner safely using textContent (XSS-safe)
-   * and show a browser alert() dialog for all user notifications.
+   * Display an alert banner safely using textContent (XSS-safe, non-blocking for Selenium — P07).
    */
   function showAlert(alertEl, message, type) {
-    const text = String(message || '').trim();
-    if (alertEl) {
-      alertEl.textContent = text;
-      alertEl.className = `alert alert-${type}`;
-    }
-    if (text) {
-      window.alert(text);
-    }
+    if (!alertEl) return;
+    alertEl.textContent = String(message || '').trim();
+    alertEl.className = `alert alert-${type}`;
   }
 
   function hideAlert(alertEl) {

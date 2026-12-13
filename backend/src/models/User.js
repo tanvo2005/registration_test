@@ -11,7 +11,6 @@ const userSchema = new mongoose.Schema(
     email: {
       type: String,
       required: [true, 'Email là bắt buộc'],
-      unique: true,
       lowercase: true,
       trim: true,
       maxlength: [254, 'Email không được vượt quá 254 ký tự'],

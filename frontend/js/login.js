@@ -75,7 +75,6 @@
     }
 
     if (!isValid) {
-      window.alert(validationMessages.join('\n'));
       return;
     }
 
@@ -102,7 +101,9 @@
           body.message || 'Email chưa được xác thực. Đang chuyển sang trang xác thực OTP...',
           'warning'
         );
-        window.location.href = `verify-otp.html?email=${encodeURIComponent(email)}`;
+        setTimeout(() => {
+          window.location.href = `verify-otp.html?email=${encodeURIComponent(email)}`;
+        }, 1200);
         return;
       }
 

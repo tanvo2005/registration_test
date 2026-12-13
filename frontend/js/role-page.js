@@ -18,19 +18,16 @@
       }
       if (result.status === 403) {
         show('access-denied');
-        window.alert(body.message || 'Bạn không có quyền truy cập trang này.');
         return;
       }
       if (result.status === 404) {
         show('not-found');
-        window.alert(body.message || 'Không tìm thấy trang yêu cầu.');
         return;
       }
       if (!result.ok || !body.success) {
         const msg = body.message || 'Đã xảy ra lỗi. Vui lòng thử lại sau.';
         document.getElementById('page-error').textContent = msg;
         show('page-error');
-        window.alert(msg);
         return;
       }
 
@@ -46,7 +43,6 @@
       const msg = 'Không thể kết nối đến máy chủ. Vui lòng thử lại sau.';
       document.getElementById('page-error').textContent = msg;
       show('page-error');
-      window.alert(msg);
     }
   }
 

@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: registration-test-backend-staging
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: EMAIL_PROVIDER
+        value: mailtrap_sandbox
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: APP_VERSION
+        value: v2
+      - key: TRUST_PROXY_HOPS
+        value: "2"
+      - key: OTP_TTL_SECONDS
+        value: "300"
+      - key: OTP_RESEND_COOLDOWN_SECONDS
+        value: "60"
+      - key: RATE_LIMIT_DISABLED
+        value: "false"
+      - key: MAIL_FROM_ADDRESS
+        value: no-reply@registration-test.local
+      # Secret / environment-specific variables: enter manually on Render Dashboard
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: OTP_SECRET
+        sync: false
+      - key: MAILTRAP_API_TOKEN
+        sync: false
+      - key: MAILTRAP_SANDBOX_ID
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
