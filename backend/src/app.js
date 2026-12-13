@@ -5,6 +5,7 @@ const cookieParser = require('cookie-parser');
 
 const authRoutes = require('./routes/authRoutes');
 const { isDatabaseConnected } = require('./config/database');
+const appConfig = require('./config/appConfig');
 const {
   getAllowedOrigins,
   csrfOriginProtection,
@@ -65,6 +66,16 @@ app.get('/health', (_req, res) => {
 
 // CSRF protection for state-changing API requests
 app.use('/api/v1', csrfOriginProtection);
+
+// Public runtime config so the frontend can render the right version
+app.get('/api/v1/config', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    version: appConfig.getAppVersion(),
+    otpResendCooldownSeconds: appConfig.getOtpResendCooldownSeconds(),
+    otpMaxAttempts: appConfig.getOtpMaxAttempts(),
+  });
+});
 
 // Auth API routes
 app.use('/api/v1/auth', authRoutes);
