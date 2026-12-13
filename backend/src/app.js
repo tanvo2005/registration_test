@@ -90,6 +90,11 @@ if (appConfig.isMailboxMode()) {
 // Auth API routes
 app.use('/api/v1/auth', authRoutes);
 
+// v3 role-based routes; not registered in v1/v2 (404)
+if (appConfig.getAppVersion() === 'v3') {
+  app.use('/api/v1', require('./routes/roleRoutes'));
+}
+
 // 404 & centralized error handler
 app.use(notFoundHandler);
 app.use(errorHandler);
