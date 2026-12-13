@@ -91,12 +91,18 @@
   }
 
   /**
-   * Display an alert banner safely using textContent (XSS-safe).
+   * Display an alert banner safely using textContent (XSS-safe)
+   * and show a browser alert() dialog for all user notifications.
    */
   function showAlert(alertEl, message, type) {
-    if (!alertEl) return;
-    alertEl.textContent = message;
-    alertEl.className = `alert alert-${type}`;
+    const text = String(message || '').trim();
+    if (alertEl) {
+      alertEl.textContent = text;
+      alertEl.className = `alert alert-${type}`;
+    }
+    if (text) {
+      window.alert(text);
+    }
   }
 
   function hideAlert(alertEl) {

@@ -92,6 +92,7 @@
   }
 
   function validateForm() {
+    const validationMessages = [];
     let isValid = true;
     const role = getSelectedRole();
     const fullName = normalizeFullName(fields.fullName.value);
@@ -100,55 +101,80 @@
     const confirmPassword = fields.confirmPassword.value;
 
     if (role !== 'freelancer' && role !== 'user') {
-      setFieldError('role', 'Vui lòng chọn vai trò Freelancer hoặc User.');
+      const msg = 'Vui lòng chọn vai trò Freelancer hoặc User.';
+      setFieldError('role', msg);
+      validationMessages.push(msg);
       isValid = false;
     }
 
     if (!fullName) {
-      setFieldError('fullName', 'Họ và tên không được để trống.');
+      const msg = 'Họ và tên không được để trống.';
+      setFieldError('fullName', msg);
+      validationMessages.push(msg);
       isValid = false;
     } else if (fullName.length > 100) {
-      setFieldError('fullName', 'Họ và tên không được vượt quá 100 ký tự.');
+      const msg = 'Họ và tên không được vượt quá 100 ký tự.';
+      setFieldError('fullName', msg);
+      validationMessages.push(msg);
       isValid = false;
     }
 
     if (!email) {
-      setFieldError('email', 'Email không được để trống.');
+      const msg = 'Email không được để trống.';
+      setFieldError('email', msg);
+      validationMessages.push(msg);
       isValid = false;
     } else if (!isValidEmail(email)) {
-      setFieldError('email', 'Email không đúng định dạng.');
+      const msg = 'Email không đúng định dạng.';
+      setFieldError('email', msg);
+      validationMessages.push(msg);
       isValid = false;
     }
 
     if (!password) {
-      setFieldError('password', 'Mật khẩu không được để trống.');
+      const msg = 'Mật khẩu không được để trống.';
+      setFieldError('password', msg);
+      validationMessages.push(msg);
       isValid = false;
     } else if (password.length < 8) {
-      setFieldError('password', 'Mật khẩu phải có ít nhất 8 ký tự.');
+      const msg = 'Mật khẩu phải có ít nhất 8 ký tự.';
+      setFieldError('password', msg);
+      validationMessages.push(msg);
       isValid = false;
     } else if (getUtf8ByteLength(password) > 72) {
-      setFieldError('password', 'Mật khẩu không được vượt quá 72 byte.');
+      const msg = 'Mật khẩu không được vượt quá 72 byte.';
+      setFieldError('password', msg);
+      validationMessages.push(msg);
       isValid = false;
     } else if (appVersion === 'v3' && !STRONG_PASSWORD_REGEX.test(password)) {
-      setFieldError('password', 'Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường và chữ số.');
+      const msg = 'Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường và chữ số.';
+      setFieldError('password', msg);
+      validationMessages.push(msg);
       isValid = false;
     }
 
     if (!confirmPassword) {
-      setFieldError('confirmPassword', 'Vui lòng nhập lại mật khẩu.');
+      const msg = 'Vui lòng nhập lại mật khẩu.';
+      setFieldError('confirmPassword', msg);
+      validationMessages.push(msg);
       isValid = false;
     } else if (confirmPassword !== password) {
-      setFieldError('confirmPassword', 'Mật khẩu nhập lại không khớp.');
+      const msg = 'Mật khẩu nhập lại không khớp.';
+      setFieldError('confirmPassword', msg);
+      validationMessages.push(msg);
       isValid = false;
     }
 
     if (!termsCheckbox.checked) {
-      setFieldError('acceptTerms', 'Bạn phải đồng ý với điều khoản sử dụng.');
+      const msg = 'Bạn phải đồng ý với điều khoản sử dụng.';
+      setFieldError('acceptTerms', msg);
+      validationMessages.push(msg);
       isValid = false;
     }
 
     return {
       isValid,
+      validationMessages,
       payload: {
         role,
         fullName,
@@ -173,8 +199,9 @@
     clearAllErrors();
     await ready;
 
-    const { isValid, payload } = validateForm();
+    const { isValid, validationMessages, payload } = validateForm();
     if (!isValid) {
+      window.alert(validationMessages.join('\n'));
       return;
     }
 
@@ -190,20 +217,13 @@
 
       if (result.ok && body.success) {
         isRedirecting = true;
-        showAlert(alertEl, body.message, 'success');
-        // Keep the success message visible briefly so testers can assert it
+        showAlert(alertEl, body.message || 'Đăng ký tài khoản thành công.', 'success');
         if (appVersion === 'v1') {
-          sessionStorage.setItem('loginNotice', body.message);
-          setTimeout(() => {
-            window.location.href = 'login.html';
-          }, 1200);
+          window.location.href = 'login.html';
         } else {
           sessionStorage.setItem('pendingVerificationEmail', payload.email);
           sessionStorage.setItem('otpCooldownUntil', String(Date.now() + otpCooldownSeconds * 1000));
-          sessionStorage.setItem('verifyNotice', body.message);
-          setTimeout(() => {
-            window.location.href = `verify-otp.html?email=${encodeURIComponent(payload.email)}`;
-          }, 1200);
+          window.location.href = `verify-otp.html?email=${encodeURIComponent(payload.email)}`;
         }
         return;
       }

@@ -49,25 +49,33 @@
 
     const email = normalizeEmail(emailInput.value);
     const password = passwordInput.value;
+    const validationMessages = [];
     let isValid = true;
 
     if (!email) {
-      errorEmailEl.textContent = 'Email không được để trống.';
+      const msg = 'Email không được để trống.';
+      errorEmailEl.textContent = msg;
       emailInput.classList.add('is-invalid');
+      validationMessages.push(msg);
       isValid = false;
     } else if (!isValidEmail(email)) {
-      errorEmailEl.textContent = 'Email không đúng định dạng.';
+      const msg = 'Email không đúng định dạng.';
+      errorEmailEl.textContent = msg;
       emailInput.classList.add('is-invalid');
+      validationMessages.push(msg);
       isValid = false;
     }
 
     if (!password) {
-      errorPasswordEl.textContent = 'Mật khẩu không được để trống.';
+      const msg = 'Mật khẩu không được để trống.';
+      errorPasswordEl.textContent = msg;
       passwordInput.classList.add('is-invalid');
+      validationMessages.push(msg);
       isValid = false;
     }
 
     if (!isValid) {
+      window.alert(validationMessages.join('\n'));
       return;
     }
 
@@ -94,9 +102,7 @@
           body.message || 'Email chưa được xác thực. Đang chuyển sang trang xác thực OTP...',
           'warning'
         );
-        setTimeout(() => {
-          window.location.href = `verify-otp.html?email=${encodeURIComponent(email)}`;
-        }, 1200);
+        window.location.href = `verify-otp.html?email=${encodeURIComponent(email)}`;
         return;
       }
 

@@ -76,7 +76,7 @@
       const body = result.data || {};
 
       if (result.ok && body.success) {
-        sessionStorage.setItem('loginNotice', 'Bạn đã đăng xuất thành công.');
+        showAlert(alertEl, 'Bạn đã đăng xuất thành công.', 'success');
         window.location.replace('login.html');
         return;
       }

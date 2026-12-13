@@ -122,9 +122,15 @@
       logoutBtn.textContent = 'Đang đăng xuất...';
 
       try {
-        await apiRequest('/auth/logout', { method: 'POST' });
+        const result = await apiRequest('/auth/logout', { method: 'POST' });
+        if (result.ok && result.data && result.data.success) {
+          window.alert('Bạn đã đăng xuất thành công.');
+        } else {
+          window.alert((result.data && result.data.message) || 'Đăng xuất thất bại. Vui lòng thử lại.');
+        }
       } catch (_error) {
         console.warn('[Home] Yêu cầu đăng xuất gặp sự cố kết nối.');
+        window.alert('Không thể kết nối đến máy chủ. Vui lòng thử lại sau.');
       } finally {
         window.location.href = 'index.html';
       }

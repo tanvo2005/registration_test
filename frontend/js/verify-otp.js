@@ -131,26 +131,34 @@
 
     const email = getActiveEmail();
     const otp = otpInput.value.trim();
+    const validationMessages = [];
     let isValid = true;
 
     if (!email || !isValidEmail(email)) {
+      const msg = 'Vui lòng nhập email hợp lệ.';
       emailFallbackGroup.classList.remove('hidden');
-      errorEmailEl.textContent = 'Vui lòng nhập email hợp lệ.';
+      errorEmailEl.textContent = msg;
       emailInput.classList.add('is-invalid');
+      validationMessages.push(msg);
       isValid = false;
     }
 
     if (!otp) {
-      errorOtpEl.textContent = 'Vui lòng nhập mã OTP.';
+      const msg = 'Vui lòng nhập mã OTP.';
+      errorOtpEl.textContent = msg;
       otpInput.classList.add('is-invalid');
+      validationMessages.push(msg);
       isValid = false;
     } else if (!/^\d{6}$/.test(otp)) {
-      errorOtpEl.textContent = 'Mã OTP phải gồm đúng 6 chữ số.';
+      const msg = 'Mã OTP phải gồm đúng 6 chữ số.';
+      errorOtpEl.textContent = msg;
       otpInput.classList.add('is-invalid');
+      validationMessages.push(msg);
       isValid = false;
     }
 
     if (!isValid) {
+      window.alert(validationMessages.join('\n'));
       return;
     }
 
@@ -167,11 +175,8 @@
       if (result.ok && body.success) {
         sessionStorage.removeItem('pendingVerificationEmail');
         sessionStorage.removeItem('otpCooldownUntil');
-        sessionStorage.setItem('loginNotice', body.message);
-        showAlert(alertEl, body.message, 'success');
-        setTimeout(() => {
-          window.location.href = 'login.html';
-        }, 1200);
+        showAlert(alertEl, body.message || 'Xác thực email thành công.', 'success');
+        window.location.href = 'login.html';
         return;
       }
 
@@ -201,9 +206,11 @@
     const email = getActiveEmail();
 
     if (!email || !isValidEmail(email)) {
+      const msg = 'Vui lòng nhập email hợp lệ để gửi lại mã OTP.';
       emailFallbackGroup.classList.remove('hidden');
-      errorEmailEl.textContent = 'Vui lòng nhập email hợp lệ để gửi lại mã OTP.';
+      errorEmailEl.textContent = msg;
       emailInput.classList.add('is-invalid');
+      window.alert(msg);
       return;
     }
 
