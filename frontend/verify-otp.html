@@ -26,6 +26,8 @@
         data-testid="form-alert"
       ></div>
 
+      <div id="not-found" class="alert alert-error hidden" role="alert" data-testid="not-found">Không tìm thấy trang.</div>
+
       <form id="verify-otp-form" name="verifyOtpForm" novalidate data-testid="verify-otp-form">
         <div class="form-group hidden" id="email-fallback-group">
           <label class="form-label" for="verify-email">Email đã đăng ký <span class="required">*</span></label>
@@ -56,7 +58,7 @@
             required
             data-testid="input-otp"
           >
-          <p class="field-hint">Mã OTP có hiệu lực trong 5 phút và tối đa 5 lần nhập sai.</p>
+          <p class="field-hint" id="otp-hint" data-testid="otp-hint">Mã OTP có hiệu lực trong 5 phút và tối đa 5 lần nhập sai.</p>
           <p class="field-error" id="error-otp" data-testid="error-otp" aria-live="polite"></p>
         </div>
 
@@ -71,7 +73,7 @@
         </button>
       </form>
 
-      <div class="resend-section">
+      <div class="resend-section" id="resend-section">
         <p class="resend-text">Không nhận được mã hoặc mã đã hết hạn?</p>
         <button
           type="button"
@@ -80,7 +82,7 @@
           data-testid="resend-otp-btn"
         >
           <span class="btn-spinner hidden" aria-hidden="true"></span>
-          <span class="btn-text" id="resend-btn-text" data-testid="resend-countdown">Gửi lại mã OTP</span>
+          <span class="btn-text" id="resend-btn-text" data-testid="resend-countdown">Gửi lại mã</span>
         </button>
       </div>
 
@@ -91,6 +93,8 @@
       </footer>
     </section>
   </main>
+
+  <footer class="app-version-footer"><p id="app-version" data-testid="app-version">Phiên bản: …</p></footer>
 
   <script src="js/config.js"></script>
   <script src="js/verify-otp.js"></script>

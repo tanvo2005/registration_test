@@ -1,5 +1,6 @@
 (function initVerifyOtpPage() {
   const {
+    ready,
     apiRequest,
     normalizeEmail,
     isValidEmail,
@@ -21,6 +22,28 @@
   const resendBtnText = document.getElementById('resend-btn-text');
 
   let countdownTimer = null;
+  let otpCooldownSeconds = 60;
+  const RESEND_LABEL = 'Gửi lại mã';
+
+  ready.then((cfg) => {
+    otpCooldownSeconds = cfg.otpResendCooldownSeconds;
+    // v1 has no OTP flow
+    if (cfg.version === 'v1') {
+      form.classList.add('hidden');
+      document.getElementById('resend-section').classList.add('hidden');
+      document.querySelector('.auth-header').classList.add('hidden');
+      document.getElementById('not-found').classList.remove('hidden');
+      return;
+    }
+    document.getElementById('otp-hint').textContent =
+      `Mã OTP có hiệu lực trong 5 phút và tối đa ${cfg.otpMaxAttempts} lần nhập sai.`;
+  });
+
+  const verifyNotice = sessionStorage.getItem('verifyNotice');
+  if (verifyNotice) {
+    showAlert(alertEl, verifyNotice, 'success');
+    sessionStorage.removeItem('verifyNotice');
+  }
 
   function resolveInitialEmail() {
     const params = new URLSearchParams(window.location.search);
@@ -55,16 +78,15 @@
 
     let remaining = Math.max(0, Math.ceil(Number(seconds) || 0));
     if (remaining <= 0) {
-      resendBtn.disabled = false;
-      resendBtnText.textContent = 'Gửi lại mã OTP';
+      resendBtnText.textContent = RESEND_LABEL;
       return;
     }
 
     const until = Date.now() + remaining * 1000;
     sessionStorage.setItem('otpCooldownUntil', String(until));
 
-    resendBtn.disabled = true;
-    resendBtnText.textContent = `Gửi lại sau ${remaining}s`;
+    // Button stays clickable so an early click shows the backend cooldown message
+    resendBtnText.textContent = `${RESEND_LABEL} (${remaining}s)`;
 
     countdownTimer = setInterval(() => {
       remaining -= 1;
@@ -72,10 +94,9 @@
         clearInterval(countdownTimer);
         countdownTimer = null;
         sessionStorage.removeItem('otpCooldownUntil');
-        resendBtn.disabled = false;
-        resendBtnText.textContent = 'Gửi lại mã OTP';
+        resendBtnText.textContent = RESEND_LABEL;
       } else {
-        resendBtnText.textContent = `Gửi lại sau ${remaining}s`;
+        resendBtnText.textContent = `${RESEND_LABEL} (${remaining}s)`;
       }
     }, 1000);
   }
@@ -146,11 +167,8 @@
       if (result.ok && body.success) {
         sessionStorage.removeItem('pendingVerificationEmail');
         sessionStorage.removeItem('otpCooldownUntil');
-        sessionStorage.setItem(
-          'loginNotice',
-          body.message || 'Xác thực email thành công. Bạn có thể đăng nhập ngay bây giờ.'
-        );
-        showAlert(alertEl, 'Xác thực email thành công! Đang chuyển sang trang đăng nhập...', 'success');
+        sessionStorage.setItem('loginNotice', body.message);
+        showAlert(alertEl, body.message, 'success');
         setTimeout(() => {
           window.location.href = 'login.html';
         }, 1200);
@@ -189,7 +207,7 @@
       return;
     }
 
-    setButtonLoading(resendBtn, true, 'Đang gửi lại...', 'Gửi lại mã OTP');
+    setButtonLoading(resendBtn, true, 'Đang gửi lại...', RESEND_LABEL);
 
     try {
       const result = await apiRequest('/auth/resend-otp', {
@@ -206,7 +224,7 @@
         showAlert(alertEl, body.message || 'Mã OTP mới đã được gửi đến email của bạn.', 'success');
         otpInput.value = '';
         otpInput.focus();
-        startCooldown(60);
+        startCooldown(otpCooldownSeconds);
         return;
       }
 
@@ -222,9 +240,9 @@
       if (spinner) {
         spinner.classList.add('hidden');
       }
+      resendBtn.disabled = false;
       if (!countdownTimer) {
-        resendBtn.disabled = false;
-        resendBtnText.textContent = 'Gửi lại mã OTP';
+        resendBtnText.textContent = RESEND_LABEL;
       }
     }
   });

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dịch vụ của tôi | Registration Test System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-endpoint="/freelancer/services">
+  <main class="dashboard-layout">
+    <section class="dashboard-card" aria-labelledby="page-heading">
+      <div id="page-loading" class="loading-panel" data-testid="page-loading">
+        <div class="spinner spinner-lg" role="status" aria-label="Đang tải"></div>
+        <p>Đang tải...</p>
+      </div>
+
+      <div id="page-content" class="hidden" data-testid="page-content">
+        <h1 id="page-heading" class="auth-title" data-testid="page-title">Dịch vụ của tôi</h1>
+        <ul id="page-items" class="role-item-list" data-testid="page-items"></ul>
+      </div>
+
+      <div id="access-denied" class="alert alert-error hidden" role="alert" data-testid="access-denied">Bạn không có quyền truy cập trang này.</div>
+      <div id="not-found" class="alert alert-error hidden" role="alert" data-testid="not-found">Không tìm thấy trang.</div>
+      <div id="page-error" class="alert alert-error hidden" role="alert" data-testid="page-error"></div>
+
+      <p class="auth-footer">
+        <a href="dashboard.html" id="link-to-dashboard" data-testid="link-to-dashboard">Quay lại trang tài khoản</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="app-version-footer"><p id="app-version" data-testid="app-version">Phiên bản: …</p></footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/role-page.js"></script>
+</body>
+</html>
