@@ -32,6 +32,8 @@ registration-test-system/
 │   ├── verify-otp.html
 │   ├── login.html
 │   ├── dashboard.html
+│   ├── freelancer-services.html
+│   ├── client-requests.html
 │   ├── css/
 │   │   └── style.css
 │   └── js/
@@ -39,7 +41,8 @@ registration-test-system/
 │       ├── register.js
 │       ├── verify-otp.js
 │       ├── login.js
-│       └── dashboard.js
+│       ├── dashboard.js
+│       └── role-page.js
 ├── backend/
 │   ├── src/
 │   │   ├── config/
@@ -64,7 +67,8 @@ registration-test-system/
 │   ├── package.json
 │   └── server.js
 ├── docs/
-│   └── TEST_CASES.md
+│   ├── TEST_CASES.md
+│   └── SELECTORS.md
 ├── tests/
 │   └── postman/
 │       ├── Registration_Test_System.postman_collection.json
@@ -112,6 +116,11 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | `MAIL_FROM` | Không | Địa chỉ người gửi hiển thị trên email | `"Registration Test System <your@gmail.com>"` |
 | `CLIENT_ORIGIN` | Có | Origin Frontend được phép (CORS & CSRF), ngăn cách dấu phẩy nếu nhiều | `http://localhost:3000` |
 | `OTP_DEBUG_LOG` | Không | Mặc định `false`. Không bao giờ log OTP plaintext; ở dev chỉ in URL preview Ethereal nếu dùng Ethereal | `false` |
+| `APP_VERSION` | Không | Phiên bản đặc tả: `v1`, `v2`, `v3` (mặc định `v3`) | `v2` |
+| `MAIL_MODE` | Không | `smtp` (mặc định, gửi thật) hoặc `mailbox` (hộp thư test trong RAM, **chỉ dùng khi kiểm thử**) | `mailbox` |
+| `OTP_TTL_SECONDS` | Không | Thời hạn OTP tính bằng giây (mặc định `300`) | `10` |
+| `OTP_RESEND_COOLDOWN_SECONDS` | Không | Thời gian chờ gửi lại OTP tính bằng giây (mặc định `60`) | `5` |
+| `RATE_LIMIT_DISABLED` | Không | `true` để tắt `express-rate-limit` khi chạy Selenium (mặc định `false`) | `true` |
 
 ### Bước 3: Chạy Backend và Frontend
 ```bash
@@ -124,6 +133,45 @@ npx serve frontend -l 3000
 ```
 
 Truy cập `http://localhost:3000/register.html` để bắt đầu sử dụng.
+
+### Chạy từng phiên bản đặc tả (v1 / v2 / v3)
+
+Một codebase duy nhất. Phiên bản được chọn bằng biến môi trường `APP_VERSION` lúc khởi động backend. Frontend gọi `GET /api/v1/config` để biết phiên bản và hiển thị `Phiên bản: vX` ở chân mọi trang (`data-testid="app-version"`).
+
+| | v1 | v2 | v3 |
+|---|---|---|---|
+| OTP email | Không (kích hoạt ngay) | Có | Có |
+| Sai OTP tối đa | — | 5 lần | 3 lần |
+| Mật khẩu | ≥ 8 ký tự | ≥ 8 ký tự | ≥ 8 ký tự, có chữ hoa, chữ thường, chữ số |
+| Trang theo vai trò | 404 | 404 | Có (403 nếu sai vai trò) |
+| Ô đồng ý điều khoản | Có | Có | Có |
+
+Bash / Git Bash:
+```bash
+cd backend
+APP_VERSION=v1 MAIL_MODE=mailbox RATE_LIMIT_DISABLED=true npm run dev
+APP_VERSION=v2 MAIL_MODE=mailbox RATE_LIMIT_DISABLED=true OTP_TTL_SECONDS=10 OTP_RESEND_COOLDOWN_SECONDS=5 npm run dev
+APP_VERSION=v3 MAIL_MODE=mailbox RATE_LIMIT_DISABLED=true npm run dev
+```
+
+PowerShell:
+```powershell
+cd backend; $env:APP_VERSION='v2'; $env:MAIL_MODE='mailbox'; $env:RATE_LIMIT_DISABLED='true'; npm run dev
+```
+
+Biến môi trường đặt trên dòng lệnh sẽ ghi đè giá trị trong `.env`. Đổi phiên bản thì phải khởi động lại backend.
+
+### Hộp thư test (`MAIL_MODE=mailbox`)
+
+> ⚠️ **Chỉ dùng cho môi trường kiểm thử.** Ở chế độ này mã OTP được trả về qua HTTP cho bất kỳ ai gọi tới. Không bật trên server thật.
+
+- Không gửi SMTP và không cần cấu hình `SMTP_*`. Thư được lưu trong RAM (tối đa 200 thư, mất khi restart).
+- Xem trên trình duyệt: `http://localhost:5000/dev/mailbox` (thư mới nhất ở trên, mỗi thư có `data-testid="mail-item"` + `data-to`, mã nằm trong `data-testid="mail-otp"`).
+- Lấy OTP mới nhất của một email: `GET http://localhost:5000/api/v1/dev/mailbox?to=user@example.com` trả về `{ success, data: { to, subject, otp, createdAt } }`.
+- Xóa hộp thư: `DELETE http://localhost:5000/api/v1/dev/mailbox`.
+- Khi `MAIL_MODE` khác `mailbox`, các route trên **không tồn tại** (404).
+
+Danh sách `data-testid` cho Selenium xem tại [docs/SELECTORS.md](docs/SELECTORS.md).
 
 ---
 
@@ -163,6 +211,12 @@ Tiền tố: `/api/v1/auth`. Định dạng response thống nhất: `{ success,
 | `POST` | `/api/v1/auth/login` | Đăng nhập & cấp cookie `HttpOnly` JWT | `200`, `400`, `401`, `403`, `429`, `503` |
 | `POST` | `/api/v1/auth/logout` | Đăng xuất (tăng `tokenVersion` & xóa cookie) | `200`, `401`, `403`, `503` |
 | `GET` | `/api/v1/auth/me` | Lấy thông tin người dùng hiện tại | `200`, `401`, `503` |
+| `GET` | `/api/v1/config` | Phiên bản đang chạy `{ version, otpResendCooldownSeconds, otpMaxAttempts }` | `200` |
+| `GET` | `/api/v1/freelancer/services` | (v3) Dịch vụ mẫu, chỉ role `freelancer` | `200`, `401`, `403`, `404` (v1/v2) |
+| `GET` | `/api/v1/client/requests` | (v3) Yêu cầu mẫu, chỉ role `user` | `200`, `401`, `403`, `404` (v1/v2) |
+| `GET`/`DELETE` | `/api/v1/dev/mailbox` | Hộp thư test (chỉ khi `MAIL_MODE=mailbox`) | `200`, `400`, `404` |
+
+Ở v1, `verify-otp` và `resend-otp` không tồn tại (404), còn `register` trả `201` với `"Đăng ký thành công."` và tài khoản được kích hoạt ngay.
 
 ### Ví dụ Request / Response
 
@@ -174,7 +228,8 @@ Tiền tố: `/api/v1/auth`. Định dạng response thống nhất: `{ success,
   "email": "user@example.com",
   "password": "Password123",
   "confirmPassword": "Password123",
-  "role": "freelancer"
+  "role": "freelancer",
+  "acceptTerms": true
 }
 
 // Response 201
