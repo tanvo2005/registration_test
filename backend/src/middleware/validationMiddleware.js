@@ -1,4 +1,9 @@
 const { body, validationResult } = require('express-validator');
+const { getAppVersion } = require('../config/appConfig');
+
+const ROLE_REQUIRED_MESSAGE = 'Vui lòng chọn vai trò Freelancer hoặc User.';
+const STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+const STRONG_PASSWORD_MESSAGE = 'Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường và chữ số.';
 
 function normalizeFullName(value) {
   if (typeof value !== 'string') return value;
@@ -13,12 +18,12 @@ function normalizeEmail(value) {
 const validateRegister = [
   body('role')
     .isString()
-    .withMessage('Vai trò phải là chuỗi ký tự hợp lệ.')
+    .withMessage(ROLE_REQUIRED_MESSAGE)
     .bail()
     .trim()
     .toLowerCase()
     .isIn(['freelancer', 'user'])
-    .withMessage('Vai trò chỉ được chọn freelancer hoặc user.'),
+    .withMessage(ROLE_REQUIRED_MESSAGE),
 
   body('fullName')
     .isString()
@@ -55,6 +60,13 @@ const validateRegister = [
         throw new Error('Mật khẩu không được vượt quá 72 byte.');
       }
       return true;
+    })
+    .custom((value) => {
+      // v3 only: require upper, lower and digit (length rule above still reports first)
+      if (getAppVersion() === 'v3' && !STRONG_PASSWORD_REGEX.test(value)) {
+        throw new Error(STRONG_PASSWORD_MESSAGE);
+      }
+      return true;
     }),
 
   body('confirmPassword')
@@ -69,6 +81,13 @@ const validateRegister = [
       }
       return true;
     }),
+
+  body('acceptTerms').custom((value) => {
+    if (value !== true) {
+      throw new Error('Bạn phải đồng ý với điều khoản sử dụng.');
+    }
+    return true;
+  }),
 ];
 
 const validateVerifyOtp = [

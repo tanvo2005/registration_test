@@ -600,3 +600,37 @@ a:hover {
     text-align: left;
   }
 }
+
+/* App version footer & additions for v1/v2/v3 */
+.app-version-footer {
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+  padding: 12px 0 20px;
+}
+
+.terms-group .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.role-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.role-item-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.role-item-list li {
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}

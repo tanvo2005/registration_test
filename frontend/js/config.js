@@ -125,7 +125,37 @@
     });
   }
 
+  /**
+   * Fetch backend runtime config once ({ version, otpResendCooldownSeconds, otpMaxAttempts }).
+   * Falls back to v3 defaults if the backend is unreachable.
+   */
+  const ready = apiRequest('/config', { method: 'GET' })
+    .then((result) => {
+      const body = result.data || {};
+      return {
+        version: body.version || 'v3',
+        otpResendCooldownSeconds: Number(body.otpResendCooldownSeconds) || 60,
+        otpMaxAttempts: Number(body.otpMaxAttempts) || 5,
+      };
+    })
+    .catch(() => ({ version: 'v3', otpResendCooldownSeconds: 60, otpMaxAttempts: 3 }));
+
+  function fillVersionFooter(cfg) {
+    document.querySelectorAll('[data-testid="app-version"]').forEach((el) => {
+      el.textContent = `Phiên bản: ${cfg.version}`;
+    });
+  }
+
+  ready.then((cfg) => {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => fillVersionFooter(cfg));
+    } else {
+      fillVersionFooter(cfg);
+    }
+  });
+
   window.AppConfig = {
+    ready,
     API_BASE_URL,
     apiRequest,
     normalizeEmail,

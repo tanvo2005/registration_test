@@ -1,5 +1,5 @@
 (function initDashboardPage() {
-  const { apiRequest, setButtonLoading, showAlert, hideAlert } = window.AppConfig;
+  const { ready, apiRequest, setButtonLoading, showAlert, hideAlert } = window.AppConfig;
 
   const loadingEl = document.getElementById('dashboard-loading');
   const contentEl = document.getElementById('dashboard-content');
@@ -14,6 +14,24 @@
     if (role === 'freelancer') return 'Freelancer';
     if (role === 'user') return 'User';
     return String(role || '—');
+  }
+
+  // v3: only the button for the user's own role exists in the DOM
+  function renderRoleActions(version, role) {
+    if (version !== 'v3') return;
+    const actions = {
+      freelancer: { href: 'freelancer-services.html', testid: 'btn-freelancer-services', label: 'Dịch vụ của tôi' },
+      user: { href: 'client-requests.html', testid: 'btn-client-requests', label: 'Yêu cầu của tôi' },
+    };
+    const action = actions[role];
+    if (!action) return;
+    const link = document.createElement('a');
+    link.href = action.href;
+    link.id = action.testid;
+    link.className = 'btn btn-primary';
+    link.setAttribute('data-testid', action.testid);
+    link.textContent = action.label;
+    document.getElementById('role-actions').appendChild(link);
   }
 
   async function loadCurrentUser() {
@@ -35,6 +53,9 @@
       emailEl.textContent = user.email || '—';
       roleEl.textContent = formatRoleLabel(user.role);
       statusEl.textContent = user.isVerified ? 'Đã xác thực' : 'Chưa xác thực';
+
+      const { version } = await ready;
+      renderRoleActions(version, user.role);
 
       loadingEl.classList.add('hidden');
       contentEl.classList.remove('hidden');

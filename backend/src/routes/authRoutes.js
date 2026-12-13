@@ -15,6 +15,7 @@ const {
   handleValidationErrors,
 } = require('../middleware/validationMiddleware');
 const { requireDatabaseConnection } = require('../middleware/errorMiddleware');
+const { getAppVersion } = require('../config/appConfig');
 
 const router = express.Router();
 
@@ -27,6 +28,8 @@ router.post(
   authController.register
 );
 
+// v1 has no OTP: verify/resend routes are not registered (404)
+if (getAppVersion() !== 'v1') {
 router.post(
   '/verify-otp',
   verifyOtpLimiter,
@@ -44,6 +47,7 @@ router.post(
   handleValidationErrors,
   authController.resendOtp
 );
+}
 
 router.post(
   '/login',

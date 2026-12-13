@@ -5,6 +5,7 @@ const cookieParser = require('cookie-parser');
 
 const authRoutes = require('./routes/authRoutes');
 const { isDatabaseConnected } = require('./config/database');
+const appConfig = require('./config/appConfig');
 const {
   getAllowedOrigins,
   csrfOriginProtection,
@@ -63,11 +64,36 @@ app.get('/health', (_req, res) => {
   });
 });
 
+// Test-only mailbox (MAIL_MODE=mailbox); routes do not exist otherwise (404)
+if (appConfig.isMailboxMode()) {
+  const devMailbox = require('./routes/devMailboxRoutes');
+  app.use('/dev/mailbox', devMailbox.pageRouter);
+}
+
 // CSRF protection for state-changing API requests
 app.use('/api/v1', csrfOriginProtection);
 
+// Public runtime config so the frontend can render the right version
+app.get('/api/v1/config', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    version: appConfig.getAppVersion(),
+    otpResendCooldownSeconds: appConfig.getOtpResendCooldownSeconds(),
+    otpMaxAttempts: appConfig.getOtpMaxAttempts(),
+  });
+});
+
+if (appConfig.isMailboxMode()) {
+  app.use('/api/v1/dev/mailbox', require('./routes/devMailboxRoutes').apiRouter);
+}
+
 // Auth API routes
 app.use('/api/v1/auth', authRoutes);
+
+// v3 role-based routes; not registered in v1/v2 (404)
+if (appConfig.getAppVersion() === 'v3') {
+  app.use('/api/v1', require('./routes/roleRoutes'));
+}
 
 // 404 & centralized error handler
 app.use(notFoundHandler);

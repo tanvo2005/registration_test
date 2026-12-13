@@ -1,5 +1,6 @@
 (function initRegisterPage() {
   const {
+    ready,
     apiRequest,
     normalizeEmail,
     normalizeFullName,
@@ -14,6 +15,30 @@
   const form = document.getElementById('register-form');
   const alertEl = document.getElementById('form-alert');
   const submitBtn = document.getElementById('register-submit-btn');
+  const termsCheckbox = document.getElementById('acceptTerms');
+  const passwordHint = document.getElementById('password-hint');
+  const STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+  let appVersion = 'v3';
+  let otpCooldownSeconds = 60;
+  let isRedirecting = false;
+
+  ready.then((cfg) => {
+    appVersion = cfg.version;
+    otpCooldownSeconds = cfg.otpResendCooldownSeconds;
+    if (appVersion === 'v3') {
+      passwordHint.textContent = 'Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường và chữ số; tối đa 72 byte.';
+    }
+  });
+
+  // Submit is only enabled when terms are accepted
+  function syncSubmitEnabled() {
+    submitBtn.disabled = isRedirecting || !termsCheckbox.checked;
+  }
+  termsCheckbox.addEventListener('change', () => {
+    setFieldError('acceptTerms', '');
+    syncSubmitEnabled();
+  });
+  syncSubmitEnabled();
 
   const fields = {
     fullName: document.getElementById('fullName'),
@@ -28,6 +53,7 @@
     email: document.getElementById('error-email'),
     password: document.getElementById('error-password'),
     confirmPassword: document.getElementById('error-confirmPassword'),
+    acceptTerms: document.getElementById('error-acceptTerms'),
   };
 
   initPasswordToggles();
@@ -103,6 +129,9 @@
     } else if (getUtf8ByteLength(password) > 72) {
       setFieldError('password', 'Mật khẩu không được vượt quá 72 byte.');
       isValid = false;
+    } else if (appVersion === 'v3' && !STRONG_PASSWORD_REGEX.test(password)) {
+      setFieldError('password', 'Mật khẩu phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường và chữ số.');
+      isValid = false;
     }
 
     if (!confirmPassword) {
@@ -110,6 +139,11 @@
       isValid = false;
     } else if (confirmPassword !== password) {
       setFieldError('confirmPassword', 'Mật khẩu nhập lại không khớp.');
+      isValid = false;
+    }
+
+    if (!termsCheckbox.checked) {
+      setFieldError('acceptTerms', 'Bạn phải đồng ý với điều khoản sử dụng.');
       isValid = false;
     }
 
@@ -121,6 +155,7 @@
         email,
         password,
         confirmPassword,
+        acceptTerms: termsCheckbox.checked,
       },
     };
   }
@@ -136,6 +171,7 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     clearAllErrors();
+    await ready;
 
     const { isValid, payload } = validateForm();
     if (!isValid) {
@@ -153,14 +189,22 @@
       const body = result.data || {};
 
       if (result.ok && body.success) {
-        sessionStorage.setItem('pendingVerificationEmail', payload.email);
-        sessionStorage.setItem('otpCooldownUntil', String(Date.now() + 60 * 1000));
-        showAlert(
-          alertEl,
-          body.message || 'Mã OTP đã được gửi đến email của bạn. Đang chuyển trang...',
-          'success'
-        );
-        window.location.href = `verify-otp.html?email=${encodeURIComponent(payload.email)}`;
+        isRedirecting = true;
+        showAlert(alertEl, body.message, 'success');
+        // Keep the success message visible briefly so testers can assert it
+        if (appVersion === 'v1') {
+          sessionStorage.setItem('loginNotice', body.message);
+          setTimeout(() => {
+            window.location.href = 'login.html';
+          }, 1200);
+        } else {
+          sessionStorage.setItem('pendingVerificationEmail', payload.email);
+          sessionStorage.setItem('otpCooldownUntil', String(Date.now() + otpCooldownSeconds * 1000));
+          sessionStorage.setItem('verifyNotice', body.message);
+          setTimeout(() => {
+            window.location.href = `verify-otp.html?email=${encodeURIComponent(payload.email)}`;
+          }, 1200);
+        }
         return;
       }
 
@@ -182,6 +226,7 @@
       );
     } finally {
       setButtonLoading(submitBtn, false, 'Đang đăng ký...', 'Đăng ký');
+      syncSubmitEnabled();
     }
   });
 })();

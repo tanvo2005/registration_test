@@ -1,9 +1,11 @@
 const crypto = require('crypto');
 const EmailOTP = require('../models/EmailOTP');
+const {
+  getOtpTtlSeconds,
+  getOtpResendCooldownSeconds,
+  getOtpMaxAttempts,
+} = require('../config/appConfig');
 
-const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
-const OTP_MAX_ATTEMPTS = 5;
-const OTP_RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds
 const OTP_RESEND_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 const OTP_MAX_RESENDS_PER_HOUR = 3;
 
@@ -48,11 +50,12 @@ function verifyOtpHash(email, candidateOtp, storedHash) {
 }
 
 /**
- * Evaluate cooldown (60s) and hourly resend cap (3/hour) for a pending user.
+ * Evaluate cooldown (OTP_RESEND_COOLDOWN_SECONDS) and hourly resend cap (3/hour) for a pending user.
  * Returns { allowed, retryAfterSeconds, message, nextResendCount, nextWindowStart }.
  */
 function checkResendLimits(user, { isResend }) {
   const now = Date.now();
+  const OTP_RESEND_COOLDOWN_MS = getOtpResendCooldownSeconds() * 1000;
 
   if (user.lastOtpSentAt) {
     const elapsedSinceLast = now - new Date(user.lastOtpSentAt).getTime();
@@ -106,7 +109,7 @@ async function issueOtpForEmail(email, resendCount) {
   const otp = generateOtpCode();
   const otpHash = hashOtp(email, otp);
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
+  const expiresAt = new Date(now.getTime() + getOtpTtlSeconds() * 1000);
 
   // Invalidate any previous active OTPs for this email immediately
   await EmailOTP.updateMany({ email, isUsed: false }, { $set: { isUsed: true } });
@@ -133,7 +136,7 @@ async function rollbackOtp(otpDocId) {
 }
 
 module.exports = {
-  OTP_MAX_ATTEMPTS,
+  getOtpMaxAttempts,
   generateOtpCode,
   hashOtp,
   verifyOtpHash,

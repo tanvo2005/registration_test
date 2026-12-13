@@ -74,7 +74,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Nguyen Van Freelancer\",\n  \"email\": \"{{freelancerEmail}}\",\n  \"password\": \"{{validPassword}}\",\n  \"confirmPassword\": \"{{validPassword}}\",\n  \"role\": \"freelancer\"\n}"
+              "raw": "{\n  \"fullName\": \"Nguyen Van Freelancer\",\n  \"email\": \"{{freelancerEmail}}\",\n  \"password\": \"{{validPassword}}\",\n  \"confirmPassword\": \"{{validPassword}}\",\n  \"role\": \"freelancer\",\n  \"acceptTerms\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}{{apiPrefix}}/register",
@@ -111,7 +111,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Tran Thi User\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{validPassword}}\",\n  \"confirmPassword\": \"{{validPassword}}\",\n  \"role\": \"user\"\n}"
+              "raw": "{\n  \"fullName\": \"Tran Thi User\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{validPassword}}\",\n  \"confirmPassword\": \"{{validPassword}}\",\n  \"role\": \"user\",\n  \"acceptTerms\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}{{apiPrefix}}/register",
@@ -148,7 +148,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"   \",\n  \"email\": \"tc02@example.com\",\n  \"password\": \"{{validPassword}}\",\n  \"confirmPassword\": \"{{validPassword}}\",\n  \"role\": \"user\"\n}"
+              "raw": "{\n  \"fullName\": \"   \",\n  \"email\": \"tc02@example.com\",\n  \"password\": \"{{validPassword}}\",\n  \"confirmPassword\": \"{{validPassword}}\",\n  \"role\": \"user\",\n  \"acceptTerms\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}{{apiPrefix}}/register",
@@ -184,7 +184,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Nguyen Van B\",\n  \"email\": \"invalid-email-format\",\n  \"password\": \"{{validPassword}}\",\n  \"confirmPassword\": \"{{validPassword}}\",\n  \"role\": \"user\"\n}"
+              "raw": "{\n  \"fullName\": \"Nguyen Van B\",\n  \"email\": \"invalid-email-format\",\n  \"password\": \"{{validPassword}}\",\n  \"confirmPassword\": \"{{validPassword}}\",\n  \"role\": \"user\",\n  \"acceptTerms\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}{{apiPrefix}}/register",
@@ -220,7 +220,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Nguyen Van C\",\n  \"email\": \"tc05@example.com\",\n  \"password\": \"Password123\",\n  \"confirmPassword\": \"Password999\",\n  \"role\": \"user\"\n}"
+              "raw": "{\n  \"fullName\": \"Nguyen Van C\",\n  \"email\": \"tc05@example.com\",\n  \"password\": \"Password123\",\n  \"confirmPassword\": \"Password999\",\n  \"role\": \"user\",\n  \"acceptTerms\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}{{apiPrefix}}/register",
@@ -256,7 +256,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Nguyen Van D\",\n  \"email\": \"tc06@example.com\",\n  \"password\": \"1234567\",\n  \"confirmPassword\": \"1234567\",\n  \"role\": \"user\"\n}"
+              "raw": "{\n  \"fullName\": \"Nguyen Van D\",\n  \"email\": \"tc06@example.com\",\n  \"password\": \"1234567\",\n  \"confirmPassword\": \"1234567\",\n  \"role\": \"user\",\n  \"acceptTerms\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}{{apiPrefix}}/register",
@@ -291,7 +291,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Duplicate User\",\n  \"email\": \"{{freelancerEmail}}\",\n  \"password\": \"{{validPassword}}\",\n  \"confirmPassword\": \"{{validPassword}}\",\n  \"role\": \"freelancer\"\n}"
+              "raw": "{\n  \"fullName\": \"Duplicate User\",\n  \"email\": \"{{freelancerEmail}}\",\n  \"password\": \"{{validPassword}}\",\n  \"confirmPassword\": \"{{validPassword}}\",\n  \"role\": \"freelancer\",\n  \"acceptTerms\": true\n}"
             },
             "url": {
               "raw": "{{baseUrl}}{{apiPrefix}}/register",
