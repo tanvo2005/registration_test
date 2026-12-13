@@ -2,10 +2,9 @@
   publish = "frontend"
 
 # Proxy /api/* to Render backend so browser sees same-origin requests (first-party SameSite=Lax cookies).
-# Replace <TEN-BACKEND> with your actual Render Web Service name after deploying Render.
 [[redirects]]
   from = "/api/*"
-  to = "https://<TEN-BACKEND>.onrender.com/api/:splat"
+  to = "https://registration-test-rvz2.onrender.com/api/:splat"
   status = 200
   force = true
 
