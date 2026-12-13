@@ -11,7 +11,7 @@
 | **Database** | Dùng lại database **`registration_test`** trên MongoDB Atlas (đảm bảo Network Access đã mở `0.0.0.0/0` ở trạng thái `Active`). |
 | **Email OTP (Staging)** | Dùng **Mailtrap Email Sandbox HTTPS API** (`EMAIL_PROVIDER=mailtrap_sandbox`) vì Render Free chặn SMTP cổng 25/465/587. |
 | **Email OTP (Local)** | Giữ lại `nodemailer` + Gmail App Password cũ chỉ trong `backend/.env` local (không đưa lên Render/Git). |
-| **Phiên bản mặc định** | `APP_VERSION=v2` trong `render.yaml` (khớp SRS v1.0 & TC01–TC20); có thể đổi sang `v3` trực tiếp trên Render Dashboard. |
+| **Phiên bản mặc định** | `APP_VERSION=v1` trong `render.yaml` (không OTP — đăng ký xong đăng nhập ngay); vẫn giữ nguyên code `v2`/`v3` để bật lại qua biến môi trường trên Render khi cần. |
 | **Kiến trúc Proxy & Cookie** | **Netlify** proxy `/api/*` → Render (`netlify.toml`), Frontend gọi đường dẫn tương đối `/api/v1`, cookie `auth_token` cấu hình `HttpOnly; Secure; SameSite=Lax` (same-origin, không bị chặn third-party cookie). |
 | **Rate Limit sau 2 Proxy** | Đặt `TRUST_PROXY_HOPS=2` trên Render (Netlify proxy → Render proxy → Express) để đếm đúng IP người dùng. |
 | **Thứ tự Deploy** | Deploy **Render TRƯỚC Netlify** để lấy tên/URL backend thật điền vào `netlify.toml`. |
@@ -44,7 +44,7 @@ Frontend gọi `/api/v1` qua proxy nên **không cần đặt biến môi trư�
 | `NODE_ENV` | Render (`render.yaml`) | Có | `production` |
 | `EMAIL_PROVIDER` | Render (`render.yaml`) | Có | `mailtrap_sandbox` |
 | `JWT_EXPIRES_IN` | Render (`render.yaml`) | Có | `1d` |
-| `APP_VERSION` | Render (`render.yaml`) | Có | `v2` (có thể đổi sang `v3` khi cần test phân quyền) |
+| `APP_VERSION` | Render (`render.yaml`) | Có | `v1` (không OTP; đổi sang `v2`/`v3` khi cần test OTP hoặc phân quyền) |
 | `TRUST_PROXY_HOPS` | Render (`render.yaml`) | Có | `2` |
 | `OTP_TTL_SECONDS` | Render (`render.yaml`) | Không | `300` (5 phút) |
 | `OTP_RESEND_COOLDOWN_SECONDS` | Render (`render.yaml`) | Không | `60` |

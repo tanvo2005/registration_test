@@ -306,7 +306,7 @@ async function login(req, res, next) {
       });
     }
 
-    if (!user.isVerified) {
+    if (getAppVersion() !== 'v1' && !user.isVerified) {
       return res.status(403).json({
         success: false,
         message: 'Tài khoản chưa xác thực email. Vui lòng xác thực OTP trước khi đăng nhập.',

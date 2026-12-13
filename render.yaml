@@ -15,7 +15,7 @@ services:
       - key: JWT_EXPIRES_IN
         value: 1d
       - key: APP_VERSION
-        value: v2
+        value: v1
       - key: TRUST_PROXY_HOPS
         value: "2"
       - key: OTP_TTL_SECONDS
