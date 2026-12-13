@@ -4,7 +4,7 @@ const User = require('../models/User');
 const EmailOTP = require('../models/EmailOTP');
 const { sendOtpEmail } = require('../services/emailService');
 const {
-  OTP_MAX_ATTEMPTS,
+  getOtpMaxAttempts,
   verifyOtpHash,
   checkResendLimits,
   issueOtpForEmail,
@@ -147,12 +147,15 @@ async function verifyOtp(req, res, next) {
       });
     }
 
-    if (otpRecord.attempts >= OTP_MAX_ATTEMPTS) {
+    const maxAttempts = getOtpMaxAttempts();
+    const lockedMessage = `Bạn đã nhập sai OTP quá ${maxAttempts} lần. Mã OTP đã bị vô hiệu hóa, vui lòng yêu cầu gửi lại mã mới.`;
+
+    if (otpRecord.attempts >= maxAttempts) {
       otpRecord.isUsed = true;
       await otpRecord.save();
       return res.status(429).json({
         success: false,
-        message: 'Mã OTP đã bị vô hiệu hóa do nhập sai quá 5 lần. Vui lòng yêu cầu gửi lại mã mới.',
+        message: lockedMessage,
       });
     }
 
@@ -161,17 +164,17 @@ async function verifyOtp(req, res, next) {
     if (!isMatch) {
       otpRecord.attempts += 1;
 
-      if (otpRecord.attempts >= OTP_MAX_ATTEMPTS) {
+      if (otpRecord.attempts >= maxAttempts) {
         otpRecord.isUsed = true;
         await otpRecord.save();
         return res.status(429).json({
           success: false,
-          message: 'Bạn đã nhập sai OTP quá 5 lần. Mã OTP đã bị vô hiệu hóa, vui lòng yêu cầu gửi lại mã mới.',
+          message: lockedMessage,
         });
       }
 
       await otpRecord.save();
-      const remaining = OTP_MAX_ATTEMPTS - otpRecord.attempts;
+      const remaining = maxAttempts - otpRecord.attempts;
       return res.status(400).json({
         success: false,
         message: `Mã OTP không chính xác. Bạn còn ${remaining} lần thử.`,

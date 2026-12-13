@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const { getOtpTtlSeconds, getOtpMaxAttempts } = require('../config/appConfig');
 
 let cachedTransporter = null;
 
@@ -9,6 +10,10 @@ function escapeHtml(text) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function formatDuration(seconds) {
+  return seconds % 60 === 0 ? `${seconds / 60} phút` : `${seconds} giây`;
 }
 
 function getTransporter() {
@@ -48,13 +53,15 @@ async function sendOtpEmail({ to, fullName, otp }) {
   const transporter = getTransporter();
   const mailFrom = process.env.MAIL_FROM || process.env.SMTP_USER;
   const safeName = escapeHtml(fullName || 'bạn');
+  const ttlText = formatDuration(getOtpTtlSeconds());
+  const maxAttempts = getOtpMaxAttempts();
 
   const subject = 'Mã xác thực email OTP - Registration Test System';
   const text = [
     `Xin chào ${fullName || 'bạn'},`,
     '',
     `Mã OTP xác thực email của bạn là: ${otp}`,
-    'Mã có hiệu lực trong 5 phút và chỉ được sử dụng một lần.',
+    `Mã có hiệu lực trong ${ttlText} và chỉ được sử dụng một lần.`,
     'Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email.',
     '',
     'Trân trọng,',
@@ -70,8 +77,8 @@ async function sendOtpEmail({ to, fullName, otp }) {
         <span style="font-size: 28px; font-weight: 700; letter-spacing: 8px; color: #1d4ed8;">${otp}</span>
       </div>
       <p style="font-size: 14px; color: #475569;">
-        • Mã OTP có hiệu lực trong <strong>5 phút</strong>.<br>
-        • Mã chỉ được sử dụng <strong>một lần</strong> và tối đa 5 lần nhập sai.<br>
+        • Mã OTP có hiệu lực trong <strong>${ttlText}</strong>.<br>
+        • Mã chỉ được sử dụng <strong>một lần</strong> và tối đa ${maxAttempts} lần nhập sai.<br>
         • Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email.
       </p>
     </div>

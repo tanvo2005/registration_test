@@ -1,4 +1,5 @@
 const rateLimit = require('express-rate-limit');
+const { isRateLimitDisabled } = require('../config/appConfig');
 
 function getAllowedOrigins() {
   const raw = process.env.CLIENT_ORIGIN || 'http://localhost:3000';
@@ -63,6 +64,8 @@ function createRateLimiter({ windowMs, max, message }) {
     max,
     standardHeaders: true,
     legacyHeaders: false,
+    // RATE_LIMIT_DISABLED=true is for automated test runs only
+    skip: () => isRateLimitDisabled(),
     handler: (_req, res) => {
       res.status(429).json({
         success: false,
