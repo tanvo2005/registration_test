@@ -28,7 +28,7 @@ Mọi trang đều có `app-version` ở chân trang, nội dung `Phiên bản: 
 | `input-password`, `toggle-password-btn`, `password-hint`, `error-password` | Mật khẩu, nút hiện/ẩn, gợi ý, lỗi |
 | `input-confirmPassword`, `toggle-confirmPassword-btn`, `error-confirmPassword` | Nhập lại mật khẩu |
 | `label-acceptTerms`, `input-acceptTerms`, `error-acceptTerms` | Ô "Tôi đồng ý với điều khoản sử dụng" |
-| `register-submit-btn` | Nút "Đăng ký" (`disabled` khi chưa tick điều khoản) |
+| `register-submit-btn` | Nút "Đăng ký" (luôn bấm được; nếu chưa tick điều khoản sẽ hiện lỗi ở `error-acceptTerms`) |
 | `link-to-login` | Link sang đăng nhập |
 | `app-version` | Phiên bản |
 

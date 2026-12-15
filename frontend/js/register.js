@@ -30,15 +30,10 @@
     }
   });
 
-  // Submit is only enabled when terms are accepted
-  function syncSubmitEnabled() {
-    submitBtn.disabled = isRedirecting || !termsCheckbox.checked;
-  }
+  // Clear terms error when checkbox changes (submit button stays clickable so validation message shows)
   termsCheckbox.addEventListener('change', () => {
     setFieldError('acceptTerms', '');
-    syncSubmitEnabled();
   });
-  syncSubmitEnabled();
 
   const fields = {
     fullName: document.getElementById('fullName'),
@@ -252,7 +247,9 @@
       );
     } finally {
       setButtonLoading(submitBtn, false, 'Đang đăng ký...', 'Đăng ký');
-      syncSubmitEnabled();
+      if (isRedirecting) {
+        submitBtn.disabled = true;
+      }
     }
   });
 })();
